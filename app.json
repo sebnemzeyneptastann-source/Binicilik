@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "Binicilik",
-    "slug": "binicilik-app",
+    "name": "Çankaya Binicilik",
+    "slug": "cankaya-binicilik-26",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
@@ -40,6 +40,7 @@
       "image": "./assets/splash-icon.png",
       "resizeMode": "contain",
       "backgroundColor": "#EFE2C6"
-    }
+    },
+    "owner": "biniciliks-team"
   }
 }
