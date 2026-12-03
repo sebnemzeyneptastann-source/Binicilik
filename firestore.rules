@@ -1,0 +1,98 @@
+rules_version = '2';
+
+// Binicilik uygulaması güvenlik kuralları.
+// Yönetici: config/owner belgesindeki kişi ya da admins koleksiyonunda kaydı olan kişi (eğitmenler).
+// Öğrenci: students belgesinde uid alanı kendi hesabına bağlanmış kişi. Sadece kendi derslerini görür.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() { return request.auth != null; }
+    function me() { return request.auth.uid; }
+    function isOwner() {
+      return signedIn() && exists(/databases/$(database)/documents/config/owner)
+        && get(/databases/$(database)/documents/config/owner).data.uid == me();
+    }
+    function isAdmin() {
+      return isOwner() || (signedIn() && exists(/databases/$(database)/documents/admins/$(me())));
+    }
+
+    // İlk kurulum: çiftlik sahibi uygulamayı ilk açtığında kendini sahip yapar. Sonra değiştirilemez.
+    match /config/owner {
+      allow read: if signedIn();
+      allow create: if signedIn() && !exists(/databases/$(database)/documents/config/owner)
+        && request.resource.data.uid == me();
+      allow update, delete: if false;
+    }
+
+    // Eğitmenler (ek yöneticiler). Sadece sahip ekleyip çıkarabilir.
+    match /admins/{uid} {
+      allow read: if signedIn() && (uid == me() || isAdmin());
+      allow write: if isOwner();
+    }
+
+    // Hesap profilleri: herkes kendi profilini yazar, yönetici hepsini görür (öğrenciyle eşleştirmek için).
+    match /users/{uid} {
+      allow read: if signedIn() && (uid == me() || isAdmin());
+      allow create, update: if signedIn() && uid == me()
+        && request.resource.data.keys().hasOnly(['name', 'email', 'createdAt']);
+      allow delete: if isAdmin();
+    }
+
+    // Atlar ve ders saatleri: giriş yapan herkes görür, sadece yönetici değiştirir.
+    match /horses/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+    match /settings/{id} {
+      allow read: if signedIn();
+      allow write: if isAdmin();
+    }
+
+    // Öğrenci kayıtları: yönetici her şeyi; öğrenci sadece kendine bağlı kaydı okur.
+    match /students/{sid} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == me());
+      allow write: if isAdmin();
+    }
+
+    // Dersler.
+    match /lessons/{lid} {
+      allow read: if isAdmin() || (signedIn() && resource.data.uid == me());
+      allow update, delete: if isAdmin();
+
+      // Öğrenci kendi adına, gelecekteki bir saate, kendi öğrenci kaydıyla ders yazabilir.
+      // Aynı işlemde atı ayıran slot belgesi de oluşturulmalı.
+      allow create: if isAdmin() || (
+        signedIn()
+        && request.resource.data.uid == me()
+        && request.resource.data.src == 'ogrenci'
+        && request.resource.data.cancel == ''
+        && request.resource.data.type in ['ders', 'pro']
+        && request.resource.data.start > request.time
+        && get(/databases/$(database)/documents/students/$(request.resource.data.sid)).data.uid == me()
+        && getAfter(/databases/$(database)/documents/slots/$(request.resource.data.date + '_' + request.resource.data.time.replace(':', '') + '_' + request.resource.data.hid)).data.lessonId == lid
+      );
+
+      // Öğrenci kendi dersini, dersten en az 1 gün önce iptal edebilir (sayılmaz).
+      allow update: if signedIn()
+        && resource.data.uid == me()
+        && resource.data.cancel == ''
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['cancel'])
+        && request.resource.data.cancel == 'iptal'
+        && request.time < resource.data.start - duration.value(1, 'd');
+    }
+
+    // Slot = belirli tarih/saat/at için tek kayıt. Kimin olduğu yazmaz; öğrenciler sadece doluluk görür.
+    match /slots/{id} {
+      allow read: if signedIn();
+      allow create: if isAdmin() || (
+        signedIn()
+        && id == request.resource.data.date + '_' + request.resource.data.time.replace(':', '') + '_' + request.resource.data.hid
+        && getAfter(/databases/$(database)/documents/lessons/$(request.resource.data.lessonId)).data.uid == me()
+      );
+      allow update: if isAdmin();
+      allow delete: if isAdmin() || (
+        signedIn() && get(/databases/$(database)/documents/lessons/$(resource.data.lessonId)).data.uid == me()
+      );
+    }
+  }
+}
