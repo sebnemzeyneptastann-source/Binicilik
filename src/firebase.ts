@@ -11,12 +11,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
  * Bu değerler gizli değildir; güvenliği firestore.rules dosyası sağlar.
  */
 const firebaseConfig = {
-  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY ?? 'BURAYA_API_KEY',
-  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN ?? 'proje-adi.firebaseapp.com',
-  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID ?? 'proje-adi',
-  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET ?? 'proje-adi.appspot.com',
-  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_SENDER_ID ?? '000000000000',
-  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID ?? '1:000000000000:web:0000000000',
+  apiKey: process.env.EXPO_PUBLIC_FIREBASE_API_KEY ?? 'AIzaSyAiVCmVXv8aPphSoymwA9q-QfAURpAPxhY',
+  authDomain: process.env.EXPO_PUBLIC_FIREBASE_AUTH_DOMAIN ?? 'binicilik.firebaseapp.com',
+  projectId: process.env.EXPO_PUBLIC_FIREBASE_PROJECT_ID ?? 'binicilik',
+  storageBucket: process.env.EXPO_PUBLIC_FIREBASE_STORAGE_BUCKET ?? 'binicilik.firebasestorage.app',
+  messagingSenderId: process.env.EXPO_PUBLIC_FIREBASE_SENDER_ID ?? '502802053472',
+  appId: process.env.EXPO_PUBLIC_FIREBASE_APP_ID ?? '1:502802053472:web:8185c9015a124a036fc605',
 };
 
 export const configured = !firebaseConfig.apiKey.startsWith('BURAYA') || process.env.EXPO_PUBLIC_USE_EMULATOR === '1';
