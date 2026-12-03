@@ -41,6 +41,11 @@
       "resizeMode": "contain",
       "backgroundColor": "#EFE2C6"
     },
-    "owner": "biniciliks-team"
+    "owner": "biniciliks-team",
+    "extra": {
+      "eas": {
+        "projectId": "c0fccf43-b8f9-4346-b379-8d3f2bed113c"
+      }
+    }
   }
 }
