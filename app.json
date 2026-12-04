@@ -21,7 +21,12 @@
       "package": "com.ciftlik.binicilik"
     },
     "web": {
-      "favicon": "./assets/favicon.png"
+      "favicon": "./assets/favicon.png",
+      "name": "Çankaya Binicilik",
+      "shortName": "Binicilik",
+      "themeColor": "#1D4ED8",
+      "backgroundColor": "#EFE2C6",
+      "output": "single"
     },
     "scheme": "binicilik",
     "plugins": [
@@ -34,7 +39,8 @@
       ]
     ],
     "experiments": {
-      "typedRoutes": false
+      "typedRoutes": false,
+      "baseUrl": "/Binicilik"
     },
     "splash": {
       "image": "./assets/splash-icon.png",
